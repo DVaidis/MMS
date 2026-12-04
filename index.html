@@ -146,7 +146,7 @@ header.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;b
 </div>
 
 <style>
-.doc{display:flex;flex-direction:column;gap:14px}
+.doc{display:flex;flex-direction:column;gap:14px;overflow-wrap:anywhere}
 .doc details{border-top:2px solid var(--ink)}
 .doc details:last-child{border-bottom:1px solid var(--line)}
 .doc summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 4px;min-height:44px}
@@ -371,7 +371,8 @@ function clean(html){
         const keep=(k==='href'&&c.tagName==='A'&&/^(https?:|mailto:)/i.test(v))||(k==='class'&&/^(lv[0-4]|sub)$/.test(v))||(k==='style'&&/^background:#[0-9a-f]{6}$/i.test(v.trim()));
         if(!keep) c.removeAttribute(k);
       });
-      if(c.tagName==='A'){c.target='_blank';c.rel='noopener'}
+      if(c.tagName==='A'){c.target='_blank';c.rel='noopener'; const tx=c.textContent.trim(); if(/^https?:\/\//.test(tx)&&tx.length>48) c.textContent=tx.replace(/^https?:\/\/(www\.)?/,'').slice(0,45)+'…';}
+      const st=c.getAttribute('style'); if(st){const m=st.match(/#([0-9a-f]{6})/i); if(m){const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255; if(r+g+b>735) c.setAttribute('style','background:transparent'); else {const f=x=>Math.round(x+(255-x)*.72); c.setAttribute('style','background:#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join(''));}}}
       walk(c);
     });
   })(root);
