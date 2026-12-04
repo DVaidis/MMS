@@ -60,6 +60,7 @@ header.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;b
     <nav class="topnav" aria-label="Navigation">
       <a href="#seances" data-i="tabS">Séances</a>
       <a href="#materiel" data-i="tabM">Matériel complémentaire</a>
+      <a href="#infos" data-i="tabI">Infos pratiques</a>
       <a href="#proposer" data-i="tabP">Proposer</a>
       <div class="lang" role="group" aria-label="Langue / Language">
         <button type="button" data-lang="fr" aria-pressed="true">FR</button>
@@ -139,6 +140,7 @@ header.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;b
   <div class="wrap tabs" role="tablist" aria-label="Contenu">
     <button type="button" role="tab" id="tab-seances" aria-controls="p-seances" aria-selected="true" data-i="tabS">Séances</button>
     <button type="button" role="tab" id="tab-materiel" aria-controls="p-materiel" aria-selected="false" tabindex="-1" data-i="tabM">Matériel complémentaire</button>
+    <button type="button" role="tab" id="tab-infos" aria-controls="p-infos" aria-selected="false" tabindex="-1" data-i="tabI">Infos pratiques</button>
     <button type="button" role="tab" id="tab-proposer" aria-controls="p-proposer" aria-selected="false" tabindex="-1" data-i="tabP">Proposer</button>
   </div>
 </div>
@@ -175,6 +177,8 @@ header.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;b
 .doc hr{border:0;border-top:1px dashed var(--line);margin:8px 0;width:100%}
 .doc .hit{outline:2px solid var(--acc);outline-offset:-2px}
 .nores{padding:28px 0;color:var(--mut)}
+.doc.infos .in>p,.doc.infos>.doc-in>.in>p{font-size:17px}
+.doc.infos summary .n{display:none}
 @media(max-width:640px){
   .doc table{font-size:14px}.doc thead,.doc tr.head{display:none}
   .doc tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
@@ -230,6 +234,11 @@ form.f{display:flex;flex-direction:column;gap:18px}
 .msg{font-size:15px}.msg.ok{color:light-dark(#11663B,#6BD69A)}.msg.err{color:var(--acc-t)}
 @media(max-width:860px){.prop{grid-template-columns:minmax(0,1fr)}}
 </style>
+  <section role="tabpanel" id="p-infos" aria-labelledby="tab-infos" hidden>
+    <p class="status"></p>
+    <div class="doc infos" data-key="accueil"></div>
+  </section>
+
   <section role="tabpanel" id="p-proposer" aria-labelledby="tab-proposer" hidden>
     <div class="prop">
       <div class="side">
@@ -279,9 +288,8 @@ footer .big{font:500 44px/1 'IBM Plex Mono',monospace;color:#F4F4EF}footer .big 
 <footer>
   <div class="wrap">
     <div>
-      <h2 data-i="fT">Recevoir l'annonce / publier une annonce</h2>
-      <p data-i="fA">Les organisateurs publient l'annonce du prochain atelier en écrivant à cette adresse, avec [MMS] dans l'objet :</p>
-      <p class="addr" id="ann-mail"></p>
+      <h2 data-i="fT">Rejoindre les ateliers</h2>
+      <p data-i="fA">Les ateliers sont ouverts. Pour être invité·e sur le Slack des ateliers (annonces, préparation des séances), écrivez au contact ci-contre.</p>
     </div>
     <div>
       <p class="mono" style="color:#FACD0E;font-size:13px" data-i="fC">Contact</p>
@@ -309,30 +317,30 @@ const C=window.MMS_CONFIG||{}, SNAP=window.MMS_SNAPSHOT||null;
 const T={
  fr:{ateliers:'Ateliers M&Ms',t1:'Méthodologie, Méta‑science',t2:'Statistiques',desc:"Une série d'ateliers du CLLE depuis 2023, deux fois par mois. Un lieu non évaluatif pour composer, affiner, manipuler et ajuster nos méthodes — y compris des plans non aboutis — dans des échanges donnant-donnant, en relation symétrique, centrés sur nos besoins et le perfectionnement de nos compétences techniques.",
   f1:'Deux séances par mois',f2:'Maison de la Recherche, UT2J · et en visio',f3:'Ouvert à toutes et tous',cta:'Proposer une séance →',cta2:'Programme',next:'Prochain atelier',
-  tabS:'Séances',tabM:'Matériel complémentaire',tabP:'Proposer',search:'Rechercher',searchS:'Rechercher un thème, un auteur, une date…',searchM:'Rechercher un outil, une ressource…',
+  tabS:'Séances',tabM:'Matériel complémentaire',tabI:'Infos pratiques',tabP:'Proposer',search:'Rechercher',searchS:'Rechercher un thème, un auteur, une date…',searchM:'Rechercher un outil, une ressource…',
   openAll:'Tout déplier',closeAll:'Tout replier',results:n=>n+(n>1?' résultats':' résultat'),noRes:'Aucun résultat.',items:n=>n+(n>1?' entrées':' entrée'),
   loading:'Chargement depuis le Google Doc…',live:d=>'Mis à jour depuis le Google Doc · '+d,fallback:d=>'Le Google Doc est momentanément injoignable : copie du '+d+'.',preview:"Aperçu : contenu copié du Google Doc le 4 décembre 2026. Une fois l'installation faite, cette page suit le Doc automatiquement.",
   trNote:'Traduction automatique (Google Traduction).',trFail:'Traduction indisponible : contenu en français.',frOnly:'Contenu en français (traduction disponible sur le site en ligne).',
-  annNone:'Pas d\'annonce pour le moment.',annNone2:'Le programme est dans l\'onglet Séances.',annRecv:d=>'Annonce envoyée le '+d,demo:'Exemple — aperçu',
-  demoT:'Séance de fin d\'année',demoB:"Jeudi 17 décembre : dernière séance de l'année.\n\nSalle : à préciser\nVisio : lien envoyé par e-mail\n\nCe bandeau affichera le contenu du dernier e-mail envoyé à l'adresse des ateliers.",
+  annNone:'Pas d\'annonce pour le moment.',annNone2:'Le programme est dans l\'onglet Séances.',annRecv:d=>'Annonce publiée le '+d,demo:'Exemple — aperçu',
+  demoT:'Séance de fin d\'année',demoB:"Jeudi 17 décembre : dernière séance de l'année.\n\nSalle : à préciser\nVisio : lien sur Slack\n\nCe bandeau affichera le dernier message posté dans le canal Slack des annonces.",
   pTitle:'Proposer une séance',pIntro:'Vous voulez présenter vos travaux, une méthode ou un outil — sur place ou en visio — ou proposer un article à discuter ? Décrivez votre idée : les organisateurs la reçoivent directement et reviennent vers vous.',pSlack:'Les propositions arrivent dans le canal Slack des ateliers.',
   pType:'Type de proposition',o1:'Venir présenter',o1s:'Travaux, méthode, outil — sur place ou en visio',o2:'Proposer un papier',o2s:'Un article à lire et discuter ensemble',o3:'Autre idée',o3s:'Thème, formation, invité·e…',
   lTitre:'Titre ou sujet *',lNom:'Nom *',lMail:'E-mail',lAff:'Affiliation',lMod:'Modalité',m1:'Sur place',m2:'En visio',m3:'Indifférent',lLien:'Lien (DOI, preprint, page)',lPer:'Période souhaitée',perPh:'ex. février–mars',lMsg:'Message',send:'Envoyer la proposition →',
   sending:'Envoi…',sent:'Merci ! Votre proposition a été transmise aux organisateurs.',sentU:'Proposition envoyée (accusé de réception indisponible).',errReq:'Merci de remplir le titre et votre nom.',errSend:'Échec de l\'envoi. Réessayez, ou écrivez à : ',errRate:'Trop de propositions cette heure-ci : réessayez plus tard.',noEndpoint:'Aperçu : le formulaire sera relié à Slack après installation (rien n\'a été envoyé).',
-  fT:'Publier l\'annonce du prochain atelier',fA:'Les organisateurs publient l\'annonce en écrivant à cette adresse, avec [MMS] dans l\'objet ; le bandeau en haut de page se met à jour tout seul.',fC:'Contact',fL:'Liens',lic:'code sous licence MIT'},
+  fT:'Rejoindre les ateliers',fA:'Les ateliers sont ouverts. Pour être invité·e sur le Slack des ateliers (annonces, préparation des séances), écrivez au contact ci-contre.',fC:'Contact',fL:'Liens',lic:'code sous licence MIT'},
  en:{ateliers:'M&Ms Workshops',t1:'Methodology, Meta‑science',t2:'Statistics',desc:'A CLLE workshop series since 2023, meeting twice a month. A non-evaluative space to compose, refine, test and adjust methods — including unfinished plans — through give-and-take exchanges between equals, focused on our needs and on sharpening our technical skills.',
   f1:'Twice a month',f2:'Maison de la Recherche, UT2J · and online',f3:'Open to everyone',cta:'Propose a session →',cta2:'Programme',next:'Next workshop',
-  tabS:'Sessions',tabM:'Supplementary material',tabP:'Propose',search:'Search',searchS:'Search a topic, an author, a date…',searchM:'Search a tool, a resource…',
+  tabS:'Sessions',tabM:'Supplementary material',tabI:'Practical info',tabP:'Propose',search:'Search',searchS:'Search a topic, an author, a date…',searchM:'Search a tool, a resource…',
   openAll:'Expand all',closeAll:'Collapse all',results:n=>n+(n>1?' results':' result'),noRes:'No results.',items:n=>n+(n>1?' entries':' entry'),
   loading:'Loading from the Google Doc…',live:d=>'Updated from the Google Doc · '+d,fallback:d=>'The Google Doc is unreachable right now: copy from '+d+'.',preview:'Preview: content copied from the Google Doc on 4 December 2026. Once installed, this page follows the Doc automatically.',
   trNote:'Machine translation (Google Translate).',trFail:'Translation unavailable: content shown in French.',frOnly:'Content in French (translation available on the live site).',
-  annNone:'No announcement at the moment.',annNone2:'See the Sessions tab for the programme.',annRecv:d=>'Announcement sent on '+d,demo:'Example — preview',
-  demoT:'End-of-year session',demoB:'Thursday 17 December: last session of the year.\n\nRoom: to be confirmed\nVideo call: link sent by e-mail\n\nThis panel will show the latest e-mail sent to the workshop address.',
+  annNone:'No announcement at the moment.',annNone2:'See the Sessions tab for the programme.',annRecv:d=>'Announcement posted on '+d,demo:'Example — preview',
+  demoT:'End-of-year session',demoB:'Thursday 17 December: last session of the year.\n\nRoom: to be confirmed\nVideo call: link on Slack\n\nThis panel will show the latest message posted in the Slack announcement channel.',
   pTitle:'Propose a session',pIntro:'Would you like to present your work, a method or a tool — on site or online — or suggest a paper to discuss? Describe your idea: the organisers receive it directly and will get back to you.',pSlack:'Proposals are posted to the workshops’ Slack channel.',
   pType:'Type of proposal',o1:'Come and present',o1s:'Work, method, tool — on site or online',o2:'Suggest a paper',o2s:'An article to read and discuss together',o3:'Other idea',o3s:'Topic, training, guest speaker…',
   lTitre:'Title or topic *',lNom:'Name *',lMail:'E-mail',lAff:'Affiliation',lMod:'Format',m1:'On site',m2:'Online',m3:'Either',lLien:'Link (DOI, preprint, page)',lPer:'Preferred period',perPh:'e.g. February–March',lMsg:'Message',send:'Send proposal →',
   sending:'Sending…',sent:'Thank you! Your proposal has been sent to the organisers.',sentU:'Proposal sent (no confirmation available).',errReq:'Please fill in the title and your name.',errSend:'Sending failed. Try again, or write to: ',errRate:'Too many proposals this hour: please try again later.',noEndpoint:'Preview: the form will be connected to Slack after installation (nothing was sent).',
-  fT:'Publish the next-workshop announcement',fA:'Organisers publish the announcement by writing to this address with [MMS] in the subject; the banner at the top updates itself.',fC:'Contact',fL:'Links',lic:'code under MIT licence'}
+  fT:'Join the workshops',fA:'The workshops are open. To be invited to the workshops’ Slack (announcements, session preparation), write to the contact listed here.',fC:'Contact',fL:'Links',lic:'code under MIT licence'}
 };
 let lang='fr'; try{lang=localStorage.getItem('mms-lang')||'fr'}catch(e){}
 const t=k=>(T[lang]&&T[lang][k]!==undefined?T[lang][k]:T.fr[k]);
@@ -407,7 +415,7 @@ function structure(root,key){
   const secs=$$('details',out);
   secs.forEach((d,i)=>{
     const n=$$('tr:not(.head),li',d).length; $('.n',d).textContent=n?t('items')(n):'';
-    if(key==='materiel'?secs.length<=10:i<2) d.open=true;
+    if(key==='seances'?i<2:(key==='accueil'||secs.length<=10)) d.open=true;
   });
   return out;
 }
@@ -421,7 +429,7 @@ function renderDoc(key){
   const root=clean(part.html); linkify(root);
   box.append(structure(root,key));
   const panel=box.closest('[role=tabpanel]'), inp=$('input[type=search]',panel);
-  if(inp.value) filter(panel,inp.value);
+  if(inp&&inp.value) filter(panel,inp.value);
 }
 function renderStatus(){
   const when=DATA.generated?fmt(DATA.generated,{dateStyle:'medium',timeStyle:'short'}):'';
@@ -440,8 +448,12 @@ function annBody(txt){
   }).join('');
 }
 function fmtLine(l){
-  let h=esc(l).replace(/https?:\/\/[^\s<>()"]+[^\s<>()".,;:!?]/g,m=>'<a href="'+m+'" target="_blank" rel="noopener">'+m.replace(/^https?:\/\/(www\.)?/,'').slice(0,50)+'</a>');
-  return h.replace(/^([A-ZÀ-ÖØ-Ý][^:]{1,22})\s?:\s/,'<strong>$1 :</strong> ');
+  const short=u=>u.replace(/^https?:\/\/(www\.)?/,'').slice(0,50);
+  let s=esc(l);
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,(m,lab,u)=>'<a href="'+u+'">'+lab+'</a>');
+  s=s.replace(/(^|[^"'>=])(https?:\/\/[^\s<>()"]+[^\s<>()".,;:!?])/g,(m,pre,u)=>pre+'<a href="'+u+'">'+short(u)+'</a>');
+  s=s.replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s.,;:!?)])/g,'$1<strong>$2</strong>').replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s.,;:!?)])/g,'$1<em>$2</em>').replace(/(^|[\s(])~([^~\n]+)~(?=$|[\s.,;:!?)])/g,'$1<s>$2</s>');
+  return s.replace(/^([A-ZÀ-ÖØ-Ý][^:<]{0,21}[^:<\s])\s?:\s/,'<strong>$1 :</strong> ');
 }
 function renderAnn(){
   const box=$('#annonce'); const a=DATA.annonce;
@@ -456,7 +468,7 @@ function renderAnn(){
   box.innerHTML=h;
 }
 function extLinks(){$$('a[href]').forEach(a=>{if(/^(https?:|mailto:)/i.test(a.getAttribute('href'))){a.target='_blank';a.rel='noopener noreferrer';}});}
-function renderAll(){applyI18n(); renderAnn(); renderDoc('seances'); renderDoc('materiel'); renderStatus(); extLinks();}
+function renderAll(){applyI18n(); renderAnn(); renderDoc('accueil'); renderDoc('seances'); renderDoc('materiel'); renderStatus(); extLinks();}
 
 const store={};
 function jsonp(url){return new Promise((res,rej)=>{const cb='mmscb'+Date.now(),s=document.createElement('script');const to=setTimeout(()=>{rej();s.remove()},15000);window[cb]=d=>{clearTimeout(to);delete window[cb];s.remove();res(d)};s.onerror=()=>{clearTimeout(to);rej()};s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.body.append(s);});}
@@ -468,7 +480,7 @@ async function load(){
   if(C.ENDPOINT){
     const url=C.ENDPOINT+'?lang='+l;
     try{const r=await fetch(url,{redirect:'follow'}); d=await r.json();}catch(e){ try{d=await jsonp(url)}catch(e2){d=null} }
-    src=d&&d.ok&&(d.seances||d.materiel)?'live':'fallback';
+    src=d&&d.ok&&(d.seances||d.materiel||d.accueil)?'live':'fallback';
     if(src==='fallback'){const ann=d&&d.annonce; d=Object.assign({},SNAP); if(ann) d.annonce=ann;}
   } else d=Object.assign({},SNAP);
   store[l]={data:d||{},src};
@@ -499,7 +511,7 @@ $$('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{
 }));
 
 /* ---- onglets (#seances, #materiel, #proposer) ---- */
-const TABS=['seances','materiel','proposer'];
+const TABS=['seances','materiel','infos','proposer'];
 function show(name,focus){
   if(!TABS.includes(name)) name='seances';
   TABS.forEach(k=>{const b=$('#tab-'+k), on=k===name; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; $('#p-'+k).hidden=!on;});
@@ -538,7 +550,6 @@ form.addEventListener('submit',async e=>{
 });
 
 /* ---- démarrage ---- */
-$('#ann-mail').textContent=C.ANNONCE_EMAIL||'';
 $('#contact').textContent=C.CONTACT||'';
 if(C.OSF) $('#osf').href=C.OSF;
 extLinks();

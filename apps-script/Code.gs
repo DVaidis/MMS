@@ -1,20 +1,23 @@
 /**
- * Ateliers MMS — back-end Google Apps Script
+ * Ateliers M&Ms — back-end Google Apps Script
  * Méthodologie, Méta-science & Statistiques (CLLE, UMR 5263)
  *
  * Rôles :
- *  1. GET  : lit les onglets « Séances » et « Matériel complémentaire » du Google Doc
- *            et les renvoie en HTML simple (mise à jour automatique du site).
- *  2. GET  : lit le dernier e-mail reçu dont le sujet contient [MMS] (annonce du prochain atelier).
+ *  1. GET  : lit les onglets « Accueil », « Séances » et « Ressources » du Google Doc
+ *            et les renvoie en HTML simple (le site suit le Doc).
+ *  2. GET  : lit le dernier message humain du canal Slack des annonces (annonce du prochain atelier).
  *  3. GET ?lang=en : même contenu, traduit automatiquement (LanguageApp / Google Traduction).
- *  4. POST : reçoit le formulaire « Proposer » du site et le poste dans Slack (Incoming Webhook).
+ *  4. POST : reçoit le formulaire « Proposer » du site et le poste dans Slack.
  *
  * Propriétés du script (Paramètres du projet > Propriétés du script) :
- *  EXPEDITEURS_AUTORISES  adresses autorisées à publier une annonce, séparées par des virgules (OBLIGATOIRE)
- *  SLACK_WEBHOOK_URL      URL du webhook Slack (sinon : envoi par e-mail au propriétaire du script)
- *  ETIQUETTE_SUJET        (option) étiquette à chercher dans le sujet, défaut : [MMS]
- *  ONGLET_SEANCES         (option) titre exact de l'onglet des séances
- *  ONGLET_MATERIEL        (option) titre exact de l'onglet du matériel complémentaire
+ *  SLACK_BOT_TOKEN           jeton « Bot User OAuth Token » de l'application Slack (xoxb-…)  (OBLIGATOIRE)
+ *  SLACK_CANAL_ANNONCES      (option) ID du canal des annonces, défaut : C05V9936Q8N
+ *  SLACK_CANAL_PROPOSITIONS  (option) ID du canal où poster les propositions, défaut : canal des annonces
+ *  SLACK_MARQUEUR            (option) si renseigné (ex. [MMS]), seuls les messages qui le contiennent sont des annonces
+ *  SLACK_AUTEURS             (option) IDs Slack (U…) autorisés à publier une annonce, séparés par des virgules
+ *  ONGLET_SEANCES            (option) titre exact de l'onglet des séances, défaut : Liste des Séances à Venir et Passées
+ *  ONGLET_MATERIEL           (option) titre exact de l'onglet du matériel, défaut : Ressources Générales
+ *  ONGLET_ACCUEIL            (option) titre exact de l'onglet d'accueil, défaut : Accueil MMS
  *
  * Masquer du contenu du Doc sur le site :
  *  - un paragraphe, un élément de liste ou une ligne de tableau contenant  #privé  est masqué ;
@@ -25,8 +28,13 @@
 
 const CFG = {
   DOC_ID: '1u1stTQeg9P_8PMdfRYr-sSpX4llOThFMc5YlP2BwzmM',
+  SLACK_CANAL_ANNONCES: 'C05V9936Q8N',
+  ONGLET_SEANCES: 'Liste des Séances à Venir et Passées',
+  ONGLET_MATERIEL: 'Ressources Générales',
+  ONGLET_ACCUEIL: 'Accueil MMS',
   TAB_SEANCES: /s[ée]ances?|programme|saisons?/i,
   TAB_MATERIEL: /mat[ée]riel|ressources?|compl[ée]mentaire/i,
+  TAB_ACCUEIL: /accueil|infos?/i,
   CACHE_FR_S: 600,        // 10 min : délai max avant qu'une modif du Doc apparaisse
   CACHE_EN_S: 6 * 3600,   // 6 h pour la version traduite (quota de traduction)
   BLOCK_START: /#d[ée]but-priv[ée]/i,
@@ -84,17 +92,13 @@ function doPost(e) {
   ].filter(String);
   const text = lines.join('\n');
 
-  const hook = prop_('SLACK_WEBHOOK_URL');
-  if (hook) {
-    const r = UrlFetchApp.fetch(hook, {
-      method: 'post', contentType: 'application/json',
-      payload: JSON.stringify({ text: text }), muteHttpExceptions: true
-    });
-    if (r.getResponseCode() !== 200) {
-      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '[MMS] Proposition (Slack en échec) : ' + f.titre, text.replace(/\*/g, ''));
-    }
-  } else {
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '[MMS] Proposition : ' + f.titre, text.replace(/\*/g, ''));
+  let posted = false;
+  try {
+    const canal = prop_('SLACK_CANAL_PROPOSITIONS') || prop_('SLACK_CANAL_ANNONCES') || CFG.SLACK_CANAL_ANNONCES;
+    posted = slack_('chat.postMessage', { channel: canal, text: text, unfurl_links: false }, 'post').ok === true;
+  } catch (err) { posted = false; }
+  if (!posted) {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '[M&Ms] Proposition (Slack indisponible) : ' + f.titre, text.replace(/\*/g, ''));
   }
   return out_(JSON.stringify({ ok: true }));
 }
@@ -102,17 +106,19 @@ function doPost(e) {
 /* ---------- assemblage ---------- */
 
 function buildAll_() {
-  const res = { ok: true, generated: new Date().toISOString(), lang: 'fr', annonce: null, seances: null, materiel: null, errors: [] };
+  const res = { ok: true, generated: new Date().toISOString(), lang: 'fr', annonce: null, accueil: null, seances: null, materiel: null, errors: [] };
   try { res.annonce = readAnnonce_(); } catch (err) { res.errors.push('annonce: ' + err.message); }
   try {
     const tabs = flatTabs_(DocumentApp.openById(CFG.DOC_ID));
     const s = pickTab_(tabs, 'ONGLET_SEANCES', CFG.TAB_SEANCES, null);
     const m = pickTab_(tabs, 'ONGLET_MATERIEL', CFG.TAB_MATERIEL, s);
+    const a = pickTab_(tabs, 'ONGLET_ACCUEIL', CFG.TAB_ACCUEIL, null);
+    if (a && a !== s && a !== m) res.accueil = { titre: a.getTitle(), blocks: bodyToBlocks_(a.asDocumentTab().getBody()) };
     if (s) res.seances = { titre: s.getTitle(), blocks: bodyToBlocks_(s.asDocumentTab().getBody()) };
     if (m) res.materiel = { titre: m.getTitle(), blocks: bodyToBlocks_(m.asDocumentTab().getBody()) };
     if (!s || !m) res.errors.push('onglet introuvable ; onglets du Doc : ' + tabs.map(function (t) { return t.getTitle(); }).join(' | '));
   } catch (err) { res.errors.push('doc: ' + err.message); }
-  ['seances', 'materiel'].forEach(function (k) {
+  ['accueil', 'seances', 'materiel'].forEach(function (k) {
     if (res[k]) { res[k].html = res[k].blocks.join('\n'); delete res[k].blocks; }
   });
   return res;
@@ -125,8 +131,11 @@ function flatTabs_(doc) {
 }
 
 function pickTab_(tabs, propName, regex, exclude) {
-  const exact = prop_(propName);
-  if (exact) return tabs.filter(function (t) { return t.getTitle() === exact; })[0] || null;
+  // 1) titre exact (propriété du script, sinon valeur par défaut), comparé sans tenir compte de la casse ni des espaces
+  const want = String(prop_(propName) || CFG[propName] || '').trim().toLowerCase();
+  const exact = tabs.filter(function (t) { return t.getTitle().trim().toLowerCase() === want; })[0];
+  if (exact) return exact;
+  // 2) sinon, premier onglet dont le titre correspond au motif (si l'onglet a été renommé)
   return tabs.filter(function (t) { return t !== exclude && regex.test(t.getTitle()); })[0] || null;
 }
 
@@ -134,36 +143,60 @@ function listTabs_() {
   return flatTabs_(DocumentApp.openById(CFG.DOC_ID)).map(function (t) { return t.getTitle(); });
 }
 
-/* ---------- annonce par e-mail ---------- */
+/* ---------- annonce depuis Slack ---------- */
 
 function readAnnonce_() {
-  const allowed = (prop_('EXPEDITEURS_AUTORISES') || '').toLowerCase().split(/[\s,;]+/).filter(String);
-  if (!allowed.length) throw new Error('EXPEDITEURS_AUTORISES non défini');
-  const tag = prop_('ETIQUETTE_SUJET') || '[MMS]';
-  const word = tag.replace(/[\[\]()"]/g, ' ').trim();
-  const threads = GmailApp.search('subject:(' + word + ') -in:spam -in:trash newer_than:180d', 0, 30);
-  let best = null;
-  threads.forEach(function (th) {
-    th.getMessages().forEach(function (m) {
-      if (m.getSubject().toLowerCase().indexOf(tag.toLowerCase()) === -1) return;
-      const raw = m.getFrom(); const mm = raw.match(/<([^>]+)>/);
-      const from = (mm ? mm[1] : raw).trim().toLowerCase();
-      if (allowed.indexOf(from) === -1) return;
-      if (!best || m.getDate() > best.getDate()) best = m;
-    });
-  });
-  if (!best) return null;
-  const titre = best.getSubject().split(tag).join(' ').replace(/^\s*((re|tr|fw|fwd)\s*:\s*)+/i, '').replace(/\s+/g, ' ').trim();
-  if (/^(retirer|annuler|vide|stop)$/i.test(titre)) return null;   // sujet « [MMS] retirer » : vide le bandeau
-  return { titre: titre, texte: cleanBody_(best.getPlainBody()), date: best.getDate().toISOString() };
+  const canal = prop_('SLACK_CANAL_ANNONCES') || CFG.SLACK_CANAL_ANNONCES;
+  const marker = (prop_('SLACK_MARQUEUR') || '').trim();
+  const authors = (prop_('SLACK_AUTEURS') || '').split(/[\s,;]+/).filter(String);
+  const r = slack_('conversations.history', { channel: canal, limit: 15 }, 'get');
+  if (!r.ok) throw new Error('Slack : ' + r.error);
+  const msg = (r.messages || []).filter(function (m) {
+    if (m.subtype || m.bot_id || !m.text) return false;                       // ni robot, ni message système
+    if (marker && m.text.toLowerCase().indexOf(marker.toLowerCase()) === -1) return false;
+    if (authors.length && authors.indexOf(m.user) === -1) return false;
+    return true;
+  })[0];                                                                        // l'API renvoie du plus récent au plus ancien
+  if (!msg) return null;
+  const txt = slackToText_(msg.text, marker);
+  if (/^\s*(retirer|annuler|vide|stop)\s*$/i.test(txt)) return null;          // message « retirer » : vide le bandeau
+  const lines = txt.split('\n');
+  const titre = lines.shift().replace(/^[\s*_~#>]+|[\s*_~]+$/g, '').trim();
+  return { titre: titre, texte: lines.join('\n').replace(/^\s+/, '').trim().slice(0, 5000), date: new Date(Number(msg.ts) * 1000).toISOString() };
 }
 
-function cleanBody_(t) {
-  t = String(t || '').replace(/\r\n?/g, '\n');
-  [/^-- ?$/m, /^Le .{5,160} a écrit ?:\s*$/m, /^On .{5,160} wrote:\s*$/m, /^-{2,}\s*(Message d'origine|Original Message)/mi, /^_{5,}\s*$/m]
-    .forEach(function (r) { const i = t.search(r); if (i > 0) t = t.slice(0, i); });
-  t = t.split('\n').filter(function (l) { return !/^>/.test(l); }).join('\n');
-  return t.replace(/\n{3,}/g, '\n\n').trim().slice(0, 5000);
+function slackToText_(t, marker) {
+  t = String(t || '');
+  if (marker) t = t.split(marker).join('');
+  t = t.replace(/<(https?:[^|>]+)\|([^>]+)>/g, '[$2]($1)')
+       .replace(/<(https?:[^>]+)>/g, '$1')
+       .replace(/<mailto:([^|>]+)(\|[^>]+)?>/g, '$1')
+       .replace(/<@([UW][A-Z0-9]+)(\|[^>]+)?>/g, function (m, id) { return '@' + userName_(id); })
+       .replace(/<#C[A-Z0-9]+\|([^>]*)>/g, '#$1')
+       .replace(/<![^>]+>/g, '')
+       .replace(/:[a-z][a-z0-9_+\-]*:/g, '')
+       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function userName_(id) {
+  try {
+    const r = slack_('users.info', { user: id }, 'get');
+    return (r.ok && r.user && (r.user.profile.display_name || r.user.real_name)) || 'membre';
+  } catch (err) { return 'membre'; }
+}
+
+function slack_(method, params, verb) {
+  const token = prop_('SLACK_BOT_TOKEN');
+  if (!token) throw new Error('SLACK_BOT_TOKEN non défini');
+  const opt = { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true };
+  let url = 'https://slack.com/api/' + method;
+  if (verb === 'post') {
+    opt.method = 'post'; opt.contentType = 'application/json; charset=utf-8'; opt.payload = JSON.stringify(params);
+  } else {
+    url += '?' + Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+  }
+  return JSON.parse(UrlFetchApp.fetch(url, opt).getContentText());
 }
 
 /* ---------- Doc -> HTML ---------- */
@@ -298,9 +331,9 @@ function translateAll_(d) {
   try {
     if (d.annonce) {
       d.annonce.titre = tr_(d.annonce.titre, 'text');
-      d.annonce.texte = tr_(d.annonce.texte, 'text');
+      d.annonce.texte = trKeepLinks_(d.annonce.texte);
     }
-    ['seances', 'materiel'].forEach(function (k) {
+    ['accueil', 'seances', 'materiel'].forEach(function (k) {
       if (!d[k]) return;
       d[k].titre = tr_(d[k].titre, 'text');
       d[k].html = trHtml_(d[k].html);
@@ -309,6 +342,12 @@ function translateAll_(d) {
     d.errors.push('traduction: ' + err.message);
     d.translateFailed = true;
   }
+}
+
+function trKeepLinks_(s) {
+  const urls = [];
+  const masked = String(s || '').replace(/https?:\/\/[^\s)\]]+/g, function (u) { urls.push(u); return 'URL' + (urls.length - 1) + 'X'; });
+  return tr_(masked, 'text').replace(/URL(\d+)X/g, function (m, i) { return urls[Number(i)] || m; });
 }
 
 function tr_(s, type) {
@@ -370,8 +409,10 @@ function viderCache() {
 /** Test : affiche dans le journal les onglets trouvés, l'annonce et la taille du HTML produit. */
 function tester() {
   Logger.log('Onglets : ' + listTabs_().join(' | '));
+  Logger.log('Canal annonces : ' + (prop_('SLACK_CANAL_ANNONCES') || CFG.SLACK_CANAL_ANNONCES));
   const d = buildAll_();
   Logger.log('Annonce : ' + JSON.stringify(d.annonce));
+  Logger.log('Accueil : ' + (d.accueil ? d.accueil.titre + ' – ' + d.accueil.html.length + ' car.' : 'introuvable'));
   Logger.log('Séances : ' + (d.seances ? d.seances.titre + ' – ' + d.seances.html.length + ' car.' : 'introuvable'));
   Logger.log('Matériel : ' + (d.materiel ? d.materiel.titre + ' – ' + d.materiel.html.length + ' car.' : 'introuvable'));
   Logger.log('Erreurs : ' + JSON.stringify(d.errors));
