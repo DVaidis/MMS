@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ateliers M&amp;Ms</title>
+<meta name="description" content="Ateliers Méthodologie, Méta-science & Statistiques (MMS) du laboratoire CLLE, Université Toulouse – Jean Jaurès.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobre, rigoureux, un brin espiègle — même famille que le site de l'Inconsistency Lab.
+   IDEA: un programme de séminaire imprimé sur grille suisse ; un seul élément « hors norme » (le S incliné, orange).
+   PICTURE: l'annonce du prochain atelier, grand panneau sombre en tête de page.
+   COLOUR & TYPE: papier #F4F4EF, encre #14141A, logo jaune #FACD0E et brun #713417 ; Archivo (titres), Inter (texte), IBM Plex Mono (repères).
+   LAYOUT: bandeau titre + annonce, puis onglets Séances / Matériel / Proposer, pied de page sombre. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F4F4EF,#111116);--ink:light-dark(#14141A,#EDEDE6);--mut:light-dark(#55555E,#A9A9A2);
+  --line:light-dark(#D6D6CE,#34343C);--panel:light-dark(#E9E9E2,#1B1B22);--acc:#FACD0E;--acc-t:light-dark(#713417,#FACD0E);
+  --dark:light-dark(#14141A,#1E1E26);--on-dark:#F4F4EF;--field:light-dark(#FFFFFF,#1B1B22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--acc-t)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.disp{font-family:Archivo,system-ui,sans-serif;font-stretch:108%;letter-spacing:-.015em}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+:focus-visible{outline:3px solid var(--acc-t);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--bg)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.wm{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:900;letter-spacing:-.02em;line-height:1}
+.wm i{font-style:normal;color:var(--acc)}
+.brand img{width:44px;height:44px;display:block;border-radius:6px}
+.brand .nm{font:800 15px/1.15 Archivo,sans-serif;font-stretch:108%;border-left:1px solid var(--line);padding-left:12px}
+.brand small{display:block;font:400 12px/1.3 'IBM Plex Mono',monospace;color:var(--mut)}
+.topnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:14px;font-weight:500}
+.topnav a{text-decoration:none;padding:10px 2px}
+.lang{display:flex;border:1px solid var(--ink);font:13px 'IBM Plex Mono',monospace}
+.lang button{min-height:36px;min-width:44px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:640px){header.top{position:static}.topnav a{display:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#seances" aria-label="Ateliers M&amp;Ms">
+      <img src="logo-mms-192.png" alt="" width="44" height="44">
+      <span class="nm"><span data-i="ateliers">Ateliers M&amp;Ms</span><small>CLLE · UT2J</small></span>
+    </a>
+    <nav class="topnav" aria-label="Navigation">
+      <a href="#seances" data-i="tabS">Séances</a>
+      <a href="#materiel" data-i="tabM">Matériel complémentaire</a>
+      <a href="#proposer" data-i="tabP">Proposer</a>
+      <div class="lang" role="group" aria-label="Langue / Language">
+        <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:stretch;padding-block:clamp(36px,6vw,80px)}
+.hero h1{margin:0 0 22px;line-height:0}
+.hero h1 img{width:clamp(150px,17vw,230px);height:auto;display:block;transform:rotate(-4deg);box-shadow:10px 10px 0 var(--ink);border-radius:8px}
+.hero .full{margin:0 0 20px;font:800 clamp(24px,2.6vw,34px)/1.1 Archivo,sans-serif;font-stretch:105%;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0 0 18px;max-width:60ch;font-size:18px;color:var(--mut)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 26px;padding:0;list-style:none;font-size:14px}
+.facts li{display:flex;gap:8px;align-items:center}
+.facts svg{flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;font:600 16px Inter,sans-serif;text-decoration:none;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.solid:hover{background:var(--acc);border-color:var(--acc);color:#14141A}
+.ann{background:var(--dark);color:var(--on-dark);padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:14px;min-height:320px;position:relative}
+.ann::after{content:"";position:absolute;right:22px;top:22px;width:22px;height:22px;background:var(--acc);transform:rotate(21deg)}
+.ann .lab{margin:0;font:500 13px 'IBM Plex Mono',monospace;color:#FACD0E}
+.ann h2{margin:0;padding-right:40px;font:800 clamp(26px,2.6vw,36px)/1.08 Archivo,sans-serif;font-stretch:105%;text-wrap:balance}
+.ann .body{color:#D4D4CC;font-size:16px;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.ann .body p,.ann .body ul{margin:0}.ann .body ul{padding-left:1.2em}
+.ann .body strong{color:var(--on-dark)}
+.ann .body a{color:#FACD0E}
+.ann .meta{margin-top:auto;font:12px 'IBM Plex Mono',monospace;color:#A3A39C;border-top:1px solid #3A3A44;padding-top:12px}
+.ann .empty{color:#C9C9C2}
+.ann .demo{display:inline-block;margin-top:4px;font:12px 'IBM Plex Mono',monospace;color:#14141A;background:#FACD0E;padding:2px 8px;width:max-content}
+.skel{height:14px;background:#2A2A33;margin:6px 0;max-width:var(--w,100%)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="hero" aria-labelledby="h-title">
+  <div class="wrap">
+    <div>
+      <h1 id="h-title"><img src="logo-mms.jpg" width="230" height="230" alt="Ateliers M&amp;Ms"></h1>
+      <p class="full"><span data-i="t1">Méthodologie, Méta‑science</span> &amp; <span data-i="t2">Statistiques</span></p>
+      <p class="lede" data-i="desc">Une série d'ateliers du CLLE depuis 2023, deux fois par mois. Un lieu non évaluatif pour composer, affiner, manipuler et ajuster nos méthodes — y compris des plans non aboutis — dans des échanges donnant-donnant, en relation symétrique, centrés sur nos besoins et le perfectionnement de nos compétences techniques.</p>
+      <ul class="facts">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="f1">Deux séances par mois</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i="f2">Maison de la Recherche, UT2J · et en visio</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg><span data-i="f3">Ouvert à toutes et tous</span></li>
+      </ul>
+      <div class="btns">
+        <a class="btn solid" href="#proposer" data-i="cta">Proposer une séance →</a>
+        <a class="btn" href="#seances" data-i="cta2">Programme</a>
+      </div>
+    </div>
+    <article class="ann" id="annonce" aria-live="polite">
+      <p class="lab" data-i="next">Prochain atelier</p>
+      <div class="skel" style="--w:80%"></div><div class="skel" style="--w:60%"></div><div class="skel"></div><div class="skel" style="--w:70%"></div>
+    </article>
+  </div>
+</section>
+
+<style>
+.tabsbar{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:var(--bg)}
+.tabs{display:flex;gap:0;overflow-x:auto}
+.tabs button{flex:none;min-height:56px;padding:0 22px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--mut);font:700 17px Archivo,sans-serif;font-stretch:105%;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button:hover:not([aria-selected=true]){color:var(--ink);background:var(--panel)}
+.panelwrap{padding-block:28px 72px}
+.tools{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:18px}
+.search{flex:1 1 280px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--field);padding:0 12px;min-height:48px}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:16px Inter,sans-serif;min-height:44px;outline:none}
+.tools .count{font:13px 'IBM Plex Mono',monospace;color:var(--mut)}
+.tools .ghost{min-height:44px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.status{margin:0 0 22px;font:12.5px/1.5 'IBM Plex Mono',monospace;color:var(--mut)}
+.status .warn{color:var(--acc-t)}
+@media(max-width:640px){.tabs button{padding:0 13px;font-size:15px}}
+</style>
+<div class="tabsbar" id="tabs-anchor">
+  <div class="wrap tabs" role="tablist" aria-label="Contenu">
+    <button type="button" role="tab" id="tab-seances" aria-controls="p-seances" aria-selected="true" data-i="tabS">Séances</button>
+    <button type="button" role="tab" id="tab-materiel" aria-controls="p-materiel" aria-selected="false" tabindex="-1" data-i="tabM">Matériel complémentaire</button>
+    <button type="button" role="tab" id="tab-proposer" aria-controls="p-proposer" aria-selected="false" tabindex="-1" data-i="tabP">Proposer</button>
+  </div>
+</div>
+
+<style>
+.doc{display:flex;flex-direction:column;gap:14px}
+.doc details{border-top:2px solid var(--ink)}
+.doc details:last-child{border-bottom:1px solid var(--line)}
+.doc summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 4px;min-height:44px}
+.doc summary::-webkit-details-marker{display:none}
+.doc summary h2,.doc summary h3{margin:0;font:800 clamp(22px,2.4vw,30px)/1.1 Archivo,sans-serif;font-stretch:108%;letter-spacing:-.015em}
+.doc summary .n{font:13px 'IBM Plex Mono',monospace;color:var(--mut);white-space:nowrap}
+.doc summary .chev{transition:transform .2s;flex:none}
+.doc details[open] summary .chev{transform:rotate(180deg)}
+.doc .in{padding:0 0 26px;display:flex;flex-direction:column;gap:12px}
+.doc h3,.doc h4,.doc h5{margin:14px 0 2px;font:700 19px/1.2 Archivo,sans-serif}
+.doc h4,.doc h5{font-size:17px}
+.doc p{margin:0;max-width:75ch}
+.doc p.sub{font:13px 'IBM Plex Mono',monospace;color:var(--mut)}
+.doc ul,.doc ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:28px}
+.doc ol{list-style:decimal inside}
+.doc li{padding:11px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.doc li.lv1{padding-left:18px}.doc li.lv2{padding-left:36px}.doc li.lv3,.doc li.lv4{padding-left:54px}
+.doc li a{font-weight:500}
+.doc li a::after,.doc td a::after{content:" ↗";color:var(--acc-t)}
+.doc .scroll{overflow-x:auto}
+.doc table{width:100%;border-collapse:collapse;font-size:15px}
+.doc th{text-align:left;font:500 12.5px 'IBM Plex Mono',monospace;color:var(--mut);padding:8px 10px 8px 0;border-bottom:1px solid var(--ink)}
+.doc td{padding:12px 10px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.doc td:first-child{white-space:nowrap;font:500 13.5px 'IBM Plex Mono',monospace;padding-top:14px}
+.doc tr:hover td{background:var(--panel)}
+.doc mark{color:inherit;padding:0 2px;background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.doc [style*=background]{color:#14141A}
+.doc hr{border:0;border-top:1px dashed var(--line);margin:8px 0;width:100%}
+.doc .hit{outline:2px solid var(--acc);outline-offset:-2px}
+.nores{padding:28px 0;color:var(--mut)}
+@media(max-width:640px){
+  .doc table{font-size:14px}.doc thead,.doc tr.head{display:none}
+  .doc tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .doc td{display:flow-root;border:0;padding:3px 0 3px 7.5em;white-space:normal!important}
+  .doc td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;font:12px 'IBM Plex Mono',monospace;color:var(--mut);padding-top:2px}
+  .doc td:empty{display:none}
+}
+</style>
+<main class="wrap panelwrap">
+  <section role="tabpanel" id="p-seances" aria-labelledby="tab-seances">
+    <div class="tools">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr" data-i="search">Rechercher</span><input type="search" data-ip="searchS" placeholder="Rechercher un thème, un auteur, une date…"></label>
+      <button type="button" class="ghost" data-toggle data-i="openAll">Tout déplier</button>
+      <span class="count" aria-live="polite"></span>
+    </div>
+    <p class="status"></p>
+    <div class="doc" data-key="seances"></div>
+  </section>
+
+  <section role="tabpanel" id="p-materiel" aria-labelledby="tab-materiel" hidden>
+    <div class="tools">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr" data-i="search">Rechercher</span><input type="search" data-ip="searchM" placeholder="Rechercher un outil, une ressource…"></label>
+      <button type="button" class="ghost" data-toggle data-i="openAll">Tout déplier</button>
+      <span class="count" aria-live="polite"></span>
+    </div>
+    <p class="status"></p>
+    <div class="doc" data-key="materiel"></div>
+  </section>
+
+<style>
+.prop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,4vw,64px)}
+.prop h2{margin:0 0 12px;font:800 clamp(28px,3vw,40px)/1.05 Archivo,sans-serif;font-stretch:108%}
+.prop .side p{margin:0 0 12px;color:var(--mut);max-width:48ch}
+.prop .slack{display:flex;gap:10px;align-items:flex-start;font-size:14px;border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+form.f{display:flex;flex-direction:column;gap:18px}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;border:0;margin:0;padding:0}
+.choice legend{font:500 14px Inter,sans-serif;margin-bottom:8px}
+.choice label{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1.5px solid var(--line);cursor:pointer;min-height:44px;background:var(--field)}
+.choice label:has(input:checked){border-color:var(--ink);box-shadow:inset 5px 0 0 var(--acc-t)}
+.choice input{position:absolute;opacity:0}
+.choice label:has(input:focus-visible){outline:3px solid var(--acc-t);outline-offset:2px}
+.choice b{font:700 16px Archivo,sans-serif}.choice small{color:var(--mut);font-size:13.5px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.fld .opt{font-weight:400;color:var(--mut)}
+.fld input,.fld textarea,.fld select{min-height:48px;padding:10px 12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:16px Inter,sans-serif}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.fld textarea{min-height:120px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+.send{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.send button{border:0;background:var(--acc);color:#14141A;font-weight:700}
+.send button:hover{background:var(--ink);color:var(--bg)}
+.msg{font-size:15px}.msg.ok{color:light-dark(#11663B,#6BD69A)}.msg.err{color:var(--acc-t)}
+@media(max-width:860px){.prop{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <section role="tabpanel" id="p-proposer" aria-labelledby="tab-proposer" hidden>
+    <div class="prop">
+      <div class="side">
+        <h2 class="disp" data-i="pTitle">Proposer une séance</h2>
+        <p data-i="pIntro">Vous voulez présenter vos travaux, une méthode ou un outil — sur place ou en visio — ou proposer un article à discuter ? Décrivez votre idée : les organisateurs la reçoivent directement et reviennent vers vous.</p>
+        <p class="slack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg><span data-i="pSlack">Les propositions arrivent dans le canal Slack des ateliers.</span></p>
+      </div>
+      <form class="f" novalidate>
+        <fieldset class="choice">
+          <legend data-i="pType">Type de proposition</legend>
+          <label><input type="radio" name="type" value="presenter" checked><b data-i="o1">Venir présenter</b><small data-i="o1s">Travaux, méthode, outil — sur place ou en visio</small></label>
+          <label><input type="radio" name="type" value="papier"><b data-i="o2">Proposer un papier</b><small data-i="o2s">Un article à lire et discuter ensemble</small></label>
+          <label><input type="radio" name="type" value="autre"><b data-i="o3">Autre idée</b><small data-i="o3s">Thème, formation, invité·e…</small></label>
+        </fieldset>
+        <label class="fld"><span data-i="lTitre">Titre ou sujet *</span><input name="titre" required maxlength="300" autocomplete="off"></label>
+        <div class="row2">
+          <label class="fld"><span data-i="lNom">Nom *</span><input name="nom" required maxlength="120" autocomplete="name"></label>
+          <label class="fld"><span data-i="lMail">E-mail</span><input name="email" type="email" maxlength="160" autocomplete="email"></label>
+        </div>
+        <div class="row2">
+          <label class="fld"><span data-i="lAff">Affiliation</span><input name="affiliation" maxlength="160" autocomplete="organization"></label>
+          <label class="fld" data-only="presenter"><span data-i="lMod">Modalité</span><select name="modalite"><option value="Sur place" data-i="m1">Sur place</option><option value="Visio" data-i="m2">En visio</option><option value="Indifférent" data-i="m3">Indifférent</option></select></label>
+        </div>
+        <div class="row2">
+          <label class="fld"><span data-i="lLien">Lien (DOI, preprint, page)</span><input name="lien" type="url" maxlength="500" inputmode="url" placeholder="https://doi.org/…"></label>
+          <label class="fld"><span data-i="lPer">Période souhaitée</span><input name="periode" maxlength="200" data-ip="perPh" placeholder="ex. février–mars"></label>
+        </div>
+        <label class="fld"><span data-i="lMsg">Message</span><textarea name="message" maxlength="3000"></textarea></label>
+        <label class="hp" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="send"><button class="btn" type="submit" data-i="send">Envoyer la proposition →</button><span class="msg" role="status"></span></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<style>
+footer{background:#14141A;color:#F4F4EF}
+footer .wrap{padding-block:56px 32px;display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:36px}
+footer h2{margin:0 0 10px;font:800 26px/1.15 Archivo,sans-serif;font-stretch:108%}
+footer p{margin:0 0 8px;color:#C9C9C2;font-size:15px}
+footer a{color:#F4F4EF}footer a:hover{color:#FACD0E}
+footer .addr{font:14px 'IBM Plex Mono',monospace;color:#F4F4EF;overflow-wrap:anywhere}
+footer .base{grid-column:1/-1;border-top:1px solid #3A3A44;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;font-size:13px;color:#A3A39C}
+footer .big{font:500 44px/1 'IBM Plex Mono',monospace;color:#F4F4EF}footer .big span{color:#FACD0E}
+@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer>
+  <div class="wrap">
+    <div>
+      <h2 data-i="fT">Recevoir l'annonce / publier une annonce</h2>
+      <p data-i="fA">Les organisateurs publient l'annonce du prochain atelier en écrivant à cette adresse, avec [MMS] dans l'objet :</p>
+      <p class="addr" id="ann-mail"></p>
+    </div>
+    <div>
+      <p class="mono" style="color:#FACD0E;font-size:13px" data-i="fC">Contact</p>
+      <p class="addr" id="contact"></p>
+      <p>CLLE (UMR 5263, CNRS – UT2J)<br>Maison de la Recherche<br>5 allées Antonio Machado, Toulouse</p>
+    </div>
+    <div>
+      <p class="mono" style="color:#FACD0E;font-size:13px" data-i="fL">Liens</p>
+      <p><a id="osf" href="https://osf.io/cgq7p/">OSF ↗</a></p>
+      <p><a href="#proposer" data-i="cta">Proposer une séance →</a></p>
+    </div>
+    <div class="base">
+      <span>© 2023–2026 Ateliers M&amp;Ms · <span data-i="lic">code sous licence MIT</span></span>
+      <span class="big" aria-hidden="true">p ∧ <span>¬p</span></span>
+    </div>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="snapshot.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const C=window.MMS_CONFIG||{}, SNAP=window.MMS_SNAPSHOT||null;
+const T={
+ fr:{ateliers:'Ateliers M&Ms',t1:'Méthodologie, Méta‑science',t2:'Statistiques',desc:"Une série d'ateliers du CLLE depuis 2023, deux fois par mois. Un lieu non évaluatif pour composer, affiner, manipuler et ajuster nos méthodes — y compris des plans non aboutis — dans des échanges donnant-donnant, en relation symétrique, centrés sur nos besoins et le perfectionnement de nos compétences techniques.",
+  f1:'Deux séances par mois',f2:'Maison de la Recherche, UT2J · et en visio',f3:'Ouvert à toutes et tous',cta:'Proposer une séance →',cta2:'Programme',next:'Prochain atelier',
+  tabS:'Séances',tabM:'Matériel complémentaire',tabP:'Proposer',search:'Rechercher',searchS:'Rechercher un thème, un auteur, une date…',searchM:'Rechercher un outil, une ressource…',
+  openAll:'Tout déplier',closeAll:'Tout replier',results:n=>n+(n>1?' résultats':' résultat'),noRes:'Aucun résultat.',items:n=>n+(n>1?' entrées':' entrée'),
+  loading:'Chargement depuis le Google Doc…',live:d=>'Mis à jour depuis le Google Doc · '+d,fallback:d=>'Le Google Doc est momentanément injoignable : copie du '+d+'.',preview:"Aperçu : contenu copié du Google Doc le 4 décembre 2026. Une fois l'installation faite, cette page suit le Doc automatiquement.",
+  trNote:'Traduction automatique (Google Traduction).',trFail:'Traduction indisponible : contenu en français.',frOnly:'Contenu en français (traduction disponible sur le site en ligne).',
+  annNone:'Pas d\'annonce pour le moment.',annNone2:'Le programme est dans l\'onglet Séances.',annRecv:d=>'Annonce envoyée le '+d,demo:'Exemple — aperçu',
+  demoT:'Séance de fin d\'année',demoB:"Jeudi 17 décembre : dernière séance de l'année.\n\nSalle : à préciser\nVisio : lien envoyé par e-mail\n\nCe bandeau affichera le contenu du dernier e-mail envoyé à l'adresse des ateliers.",
+  pTitle:'Proposer une séance',pIntro:'Vous voulez présenter vos travaux, une méthode ou un outil — sur place ou en visio — ou proposer un article à discuter ? Décrivez votre idée : les organisateurs la reçoivent directement et reviennent vers vous.',pSlack:'Les propositions arrivent dans le canal Slack des ateliers.',
+  pType:'Type de proposition',o1:'Venir présenter',o1s:'Travaux, méthode, outil — sur place ou en visio',o2:'Proposer un papier',o2s:'Un article à lire et discuter ensemble',o3:'Autre idée',o3s:'Thème, formation, invité·e…',
+  lTitre:'Titre ou sujet *',lNom:'Nom *',lMail:'E-mail',lAff:'Affiliation',lMod:'Modalité',m1:'Sur place',m2:'En visio',m3:'Indifférent',lLien:'Lien (DOI, preprint, page)',lPer:'Période souhaitée',perPh:'ex. février–mars',lMsg:'Message',send:'Envoyer la proposition →',
+  sending:'Envoi…',sent:'Merci ! Votre proposition a été transmise aux organisateurs.',sentU:'Proposition envoyée (accusé de réception indisponible).',errReq:'Merci de remplir le titre et votre nom.',errSend:'Échec de l\'envoi. Réessayez, ou écrivez à : ',errRate:'Trop de propositions cette heure-ci : réessayez plus tard.',noEndpoint:'Aperçu : le formulaire sera relié à Slack après installation (rien n\'a été envoyé).',
+  fT:'Publier l\'annonce du prochain atelier',fA:'Les organisateurs publient l\'annonce en écrivant à cette adresse, avec [MMS] dans l\'objet ; le bandeau en haut de page se met à jour tout seul.',fC:'Contact',fL:'Liens',lic:'code sous licence MIT'},
+ en:{ateliers:'M&Ms Workshops',t1:'Methodology, Meta‑science',t2:'Statistics',desc:'A CLLE workshop series since 2023, meeting twice a month. A non-evaluative space to compose, refine, test and adjust methods — including unfinished plans — through give-and-take exchanges between equals, focused on our needs and on sharpening our technical skills.',
+  f1:'Twice a month',f2:'Maison de la Recherche, UT2J · and online',f3:'Open to everyone',cta:'Propose a session →',cta2:'Programme',next:'Next workshop',
+  tabS:'Sessions',tabM:'Supplementary material',tabP:'Propose',search:'Search',searchS:'Search a topic, an author, a date…',searchM:'Search a tool, a resource…',
+  openAll:'Expand all',closeAll:'Collapse all',results:n=>n+(n>1?' results':' result'),noRes:'No results.',items:n=>n+(n>1?' entries':' entry'),
+  loading:'Loading from the Google Doc…',live:d=>'Updated from the Google Doc · '+d,fallback:d=>'The Google Doc is unreachable right now: copy from '+d+'.',preview:'Preview: content copied from the Google Doc on 4 December 2026. Once installed, this page follows the Doc automatically.',
+  trNote:'Machine translation (Google Translate).',trFail:'Translation unavailable: content shown in French.',frOnly:'Content in French (translation available on the live site).',
+  annNone:'No announcement at the moment.',annNone2:'See the Sessions tab for the programme.',annRecv:d=>'Announcement sent on '+d,demo:'Example — preview',
+  demoT:'End-of-year session',demoB:'Thursday 17 December: last session of the year.\n\nRoom: to be confirmed\nVideo call: link sent by e-mail\n\nThis panel will show the latest e-mail sent to the workshop address.',
+  pTitle:'Propose a session',pIntro:'Would you like to present your work, a method or a tool — on site or online — or suggest a paper to discuss? Describe your idea: the organisers receive it directly and will get back to you.',pSlack:'Proposals are posted to the workshops’ Slack channel.',
+  pType:'Type of proposal',o1:'Come and present',o1s:'Work, method, tool — on site or online',o2:'Suggest a paper',o2s:'An article to read and discuss together',o3:'Other idea',o3s:'Topic, training, guest speaker…',
+  lTitre:'Title or topic *',lNom:'Name *',lMail:'E-mail',lAff:'Affiliation',lMod:'Format',m1:'On site',m2:'Online',m3:'Either',lLien:'Link (DOI, preprint, page)',lPer:'Preferred period',perPh:'e.g. February–March',lMsg:'Message',send:'Send proposal →',
+  sending:'Sending…',sent:'Thank you! Your proposal has been sent to the organisers.',sentU:'Proposal sent (no confirmation available).',errReq:'Please fill in the title and your name.',errSend:'Sending failed. Try again, or write to: ',errRate:'Too many proposals this hour: please try again later.',noEndpoint:'Preview: the form will be connected to Slack after installation (nothing was sent).',
+  fT:'Publish the next-workshop announcement',fA:'Organisers publish the announcement by writing to this address with [MMS] in the subject; the banner at the top updates itself.',fC:'Contact',fL:'Links',lic:'code under MIT licence'}
+};
+let lang='fr'; try{lang=localStorage.getItem('mms-lang')||'fr'}catch(e){}
+const t=k=>(T[lang]&&T[lang][k]!==undefined?T[lang][k]:T.fr[k]);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(iso,opt)=>{try{return new Intl.DateTimeFormat(lang==='fr'?'fr-FR':'en-GB',opt||{dateStyle:'long'}).format(new Date(iso))}catch(e){return ''}};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const loadedAt=Date.now();
+
+/* ---- i18n ---- */
+function applyI18n(){
+  document.documentElement.lang=lang;
+  $$('[data-i]').forEach(el=>{const v=t(el.dataset.i); if(typeof v==='string') el.textContent=v;});
+  $$('[data-ip]').forEach(el=>el.placeholder=t(el.dataset.ip));
+  $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  $$('[data-toggle]').forEach(b=>b.textContent=b.dataset.state==='open'?t('closeAll'):t('openAll'));
+}
+
+/* ---- sanitiser (le HTML vient du Doc : on ne garde que des balises sûres) ---- */
+const OK=new Set(['H2','H3','H4','H5','P','BR','STRONG','EM','S','MARK','A','UL','OL','LI','TABLE','THEAD','TBODY','TR','TH','TD','HR','SPAN']);
+function clean(html){
+  const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html'), root=doc.body.firstChild;
+  (function walk(n){
+    [...n.childNodes].forEach(c=>{
+      if(c.nodeType===3) return;
+      if(c.nodeType!==1||!OK.has(c.tagName)){ if(c.nodeType===1&&!['SCRIPT','STYLE','IFRAME','OBJECT'].includes(c.tagName)){walk(c);c.replaceWith(...c.childNodes)} else c.remove(); return; }
+      [...c.attributes].forEach(a=>{
+        const k=a.name, v=a.value;
+        const keep=(k==='href'&&c.tagName==='A'&&/^(https?:|mailto:)/i.test(v))||(k==='class'&&/^(lv[0-4]|sub)$/.test(v))||(k==='style'&&/^background:#[0-9a-f]{6}$/i.test(v.trim()));
+        if(!keep) c.removeAttribute(k);
+      });
+      if(c.tagName==='A'){c.target='_blank';c.rel='noopener'}
+      walk(c);
+    });
+  })(root);
+  return root;
+}
+function linkify(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), list=[];
+  while(w.nextNode()){const n=w.currentNode; if(!n.parentElement.closest('a')&&/https?:\/\/\S/.test(n.data)) list.push(n);}
+  list.forEach(n=>{
+    const f=document.createDocumentFragment(); let last=0;
+    n.data.replace(/https?:\/\/[^\s<>()"]+[^\s<>()".,;:!?]/g,(m,i)=>{f.append(n.data.slice(last,i));const a=document.createElement('a');a.href=m;a.textContent=m.replace(/^https?:\/\/(www\.)?/,'').slice(0,60);a.target='_blank';a.rel='noopener';f.append(a);last=i+m.length;});
+    f.append(n.data.slice(last)); n.replaceWith(f);
+  });
+}
+const chev='<svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function structure(root,key){
+  // tableaux : en-têtes, libellés mobiles, défilement horizontal
+  $$('table',root).forEach(tb=>{
+    const rows=[...tb.rows]; const head=rows[0]&&rows[0].querySelector('th')?rows[0]:null;
+    if(head) head.classList.add('head');
+    const labels=head?[...head.cells].map(c=>c.textContent.trim()):[];
+    rows.forEach(r=>{let i=0;[...r.cells].forEach(c=>{if(c.tagName==='TD'&&labels[i]) c.dataset.l=labels[i]; i+=c.colSpan||1;});});
+    const s=document.createElement('div'); s.className='scroll'; tb.replaceWith(s); s.append(tb);
+  });
+  // sections repliables au niveau de titre le plus haut
+  const lvl=['H2','H3','H4'].find(h=>[...root.children].some(c=>c.tagName===h));
+  if(!lvl) return root;
+  const out=document.createElement('div'); out.className='doc-in';
+  let cur=null, pre=null;
+  [...root.childNodes].forEach(n=>{
+    if(n.nodeType===1&&n.tagName===lvl){
+      cur=document.createElement('details');
+      const sm=document.createElement('summary'), h=document.createElement('h2'), cnt=document.createElement('span');
+      h.innerHTML=n.innerHTML; cnt.className='n';
+      sm.append(h); const r=document.createElement('span'); r.style.cssText='display:flex;gap:12px;align-items:center'; r.append(cnt); r.insertAdjacentHTML('beforeend',chev); sm.append(r);
+      const inn=document.createElement('div'); inn.className='in';
+      cur.append(sm,inn); out.append(cur);
+    } else if(cur){ cur.lastChild.append(n); }
+    else { if(!pre){pre=document.createElement('div');pre.className='in';out.append(pre);} pre.append(n); }
+  });
+  const secs=$$('details',out);
+  secs.forEach((d,i)=>{
+    const n=$$('tr:not(.head),li',d).length; $('.n',d).textContent=n?t('items')(n):'';
+    if(key==='materiel'?secs.length<=10:i<2) d.open=true;
+  });
+  return out;
+}
+
+/* ---- rendu ---- */
+let DATA={}, source='';
+function renderDoc(key){
+  const box=$(`.doc[data-key="${key}"]`), part=DATA[key];
+  box.innerHTML='';
+  if(!part||!part.html){box.innerHTML='<p class="nores">—</p>';return;}
+  const root=clean(part.html); linkify(root);
+  box.append(structure(root,key));
+  const panel=box.closest('[role=tabpanel]'), inp=$('input[type=search]',panel);
+  if(inp.value) filter(panel,inp.value);
+}
+function renderStatus(){
+  const when=DATA.generated?fmt(DATA.generated,{dateStyle:'medium',timeStyle:'short'}):'';
+  let s='';
+  if(source==='live') s=esc(t('live')(when));
+  else if(source==='fallback') s='<span class="warn">'+esc(t('fallback')(fmt(DATA.generated)))+'</span>';
+  else s=esc(t('preview'));
+  if(lang==='en'){ s+=' · '+(DATA.lang==='en'?esc(t('trNote')):'<span class="warn">'+esc(source==='live'?t('trFail'):t('frOnly'))+'</span>'); }
+  $$('.status').forEach(p=>p.innerHTML=s);
+}
+function annBody(txt){
+  return String(txt).split(/\n{2,}/).map(par=>{
+    const lines=par.split('\n');
+    if(lines.every(l=>/^\s*[-•*]\s+/.test(l))) return '<ul>'+lines.map(l=>'<li>'+fmtLine(l.replace(/^\s*[-•*]\s+/,''))+'</li>').join('')+'</ul>';
+    return '<p>'+lines.map(fmtLine).join('<br>')+'</p>';
+  }).join('');
+}
+function fmtLine(l){
+  let h=esc(l).replace(/https?:\/\/[^\s<>()"]+[^\s<>()".,;:!?]/g,m=>'<a href="'+m+'" target="_blank" rel="noopener">'+m.replace(/^https?:\/\/(www\.)?/,'').slice(0,50)+'</a>');
+  return h.replace(/^([A-ZÀ-ÖØ-Ý][^:]{1,22})\s?:\s/,'<strong>$1 :</strong> ');
+}
+function renderAnn(){
+  const box=$('#annonce'); const a=DATA.annonce;
+  let h='<p class="lab">'+esc(t('next'))+'</p>';
+  if(source==='preview'){
+    h+='<h2>'+esc(t('demoT'))+'</h2><span class="demo">'+esc(t('demo'))+'</span><div class="body">'+annBody(t('demoB'))+'</div>';
+  } else if(a&&(a.titre||a.texte)){
+    h+='<h2>'+esc(a.titre||'')+'</h2><div class="body">'+annBody(a.texte||'')+'</div>'+(a.date?'<p class="meta">'+esc(t('annRecv')(fmt(a.date,{dateStyle:'long',timeStyle:'short'})))+'</p>':'');
+  } else {
+    h+='<h2>'+esc(t('annNone'))+'</h2><div class="body empty"><p>'+esc(t('annNone2'))+'</p></div>';
+  }
+  box.innerHTML=h;
+}
+function extLinks(){$$('a[href]').forEach(a=>{if(/^(https?:|mailto:)/i.test(a.getAttribute('href'))){a.target='_blank';a.rel='noopener noreferrer';}});}
+function renderAll(){applyI18n(); renderAnn(); renderDoc('seances'); renderDoc('materiel'); renderStatus(); extLinks();}
+
+const store={};
+function jsonp(url){return new Promise((res,rej)=>{const cb='mmscb'+Date.now(),s=document.createElement('script');const to=setTimeout(()=>{rej();s.remove()},15000);window[cb]=d=>{clearTimeout(to);delete window[cb];s.remove();res(d)};s.onerror=()=>{clearTimeout(to);rej()};s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.body.append(s);});}
+async function load(){
+  const l=lang;
+  if(store[l]){({data:DATA,src:source}=store[l]); return renderAll();}
+  $$('.status').forEach(p=>p.textContent=t('loading'));
+  let d=null, src='preview';
+  if(C.ENDPOINT){
+    const url=C.ENDPOINT+'?lang='+l;
+    try{const r=await fetch(url,{redirect:'follow'}); d=await r.json();}catch(e){ try{d=await jsonp(url)}catch(e2){d=null} }
+    src=d&&d.ok&&(d.seances||d.materiel)?'live':'fallback';
+    if(src==='fallback'){const ann=d&&d.annonce; d=Object.assign({},SNAP); if(ann) d.annonce=ann;}
+  } else d=Object.assign({},SNAP);
+  store[l]={data:d||{},src};
+  if(l===lang){DATA=d||{};source=src;renderAll();}
+}
+
+/* ---- recherche ---- */
+function filter(panel,q){
+  const nq=norm(q.trim()), cnt=$('.count',panel); let hits=0;
+  const units=$$('.doc tr:not(.head), .doc li, .doc .in > p, .doc .in > h3, .doc .in > h4, .doc .in > h5',panel);
+  if(!nq){ units.forEach(u=>u.hidden=false); $$('.doc details',panel).forEach(d=>{d.hidden=false; if(d.dataset.was) {d.open=d.dataset.was==='1'; delete d.dataset.was;}}); cnt.textContent=''; $('.nores',panel)?.remove(); return; }
+  units.forEach(u=>{const m=norm(u.textContent).includes(nq); u.hidden=!m; if(m&&u.matches('tr,li')) hits++;});
+  $$('.doc details',panel).forEach(d=>{
+    if(!d.dataset.was) d.dataset.was=d.open?'1':'0';
+    const titleHit=norm($('summary',d).textContent).includes(nq);
+    if(titleHit) $$('[hidden]',d).forEach(u=>u.hidden=false);
+    const any=titleHit||$$('tr:not(.head):not([hidden]), li:not([hidden]), .in > p:not([hidden])',d).length>0;
+    d.hidden=!any; d.open=any;
+  });
+  cnt.textContent=t('results')(hits);
+  const doc=$('.doc',panel); $('.nores',panel)?.remove();
+  if(!$$('details:not([hidden])',doc).length&&!hits) doc.insertAdjacentHTML('beforeend','<p class="nores">'+esc(t('noRes'))+'</p>');
+}
+$$('input[type=search]').forEach(inp=>inp.addEventListener('input',()=>filter(inp.closest('[role=tabpanel]'),inp.value)));
+$$('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{
+  const open=b.dataset.state!=='open'; b.dataset.state=open?'open':'';
+  $$('.doc details',b.closest('[role=tabpanel]')).forEach(d=>d.open=open); applyI18n();
+}));
+
+/* ---- onglets (#seances, #materiel, #proposer) ---- */
+const TABS=['seances','materiel','proposer'];
+function show(name,focus){
+  if(!TABS.includes(name)) name='seances';
+  TABS.forEach(k=>{const b=$('#tab-'+k), on=k===name; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; $('#p-'+k).hidden=!on;});
+  if(focus) $('#tab-'+name).focus();
+}
+$$('[role=tab]').forEach((b,i,all)=>{
+  b.addEventListener('click',()=>{const k=b.id.slice(4); if(location.hash!=='#'+k) history.replaceState(null,'','#'+k); show(k);});
+  b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return; e.preventDefault(); const n=all[(i+d+all.length)%all.length]; n.click(); n.focus();});
+});
+function route(scroll){const k=location.hash.slice(1); show(k); if(scroll&&TABS.includes(k)) $('#tabs-anchor').scrollIntoView({behavior:'smooth'});}
+addEventListener('hashchange',()=>route(true));
+
+/* ---- langue ---- */
+$$('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang; try{localStorage.setItem('mms-lang',lang)}catch(e){} applyI18n(); load();}));
+
+/* ---- formulaire « Proposer » ---- */
+const form=$('form.f'), msg=$('.msg',form);
+function syncType(){const v=form.type.value; $$('[data-only]',form).forEach(el=>el.hidden=el.dataset.only!==v);}
+form.addEventListener('change',e=>{if(e.target.name==='type') syncType();});
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const fd=Object.fromEntries(new FormData(form)); fd.t=Date.now()-loadedAt; fd.lang=lang;
+  if(fd.type!=='presenter') delete fd.modalite;
+  msg.className='msg';
+  if(!fd.titre.trim()||!fd.nom.trim()){msg.className='msg err';msg.textContent=t('errReq');(fd.titre.trim()?form.nom:form.titre).focus();return;}
+  if(!C.ENDPOINT){msg.className='msg err';msg.textContent=t('noEndpoint');return;}
+  const btn=$('button[type=submit]',form); btn.disabled=true; msg.textContent=t('sending');
+  try{
+    const r=await fetch(C.ENDPOINT,{method:'POST',body:JSON.stringify(fd)}); const j=await r.json();
+    if(j.ok){msg.className='msg ok';msg.textContent=t('sent');form.reset();syncType();}
+    else{msg.className='msg err';msg.textContent=j.error==='rate'?t('errRate'):t('errSend')+(C.CONTACT||'');}
+  }catch(err){
+    try{await fetch(C.ENDPOINT,{method:'POST',mode:'no-cors',body:JSON.stringify(fd)}); msg.className='msg ok'; msg.textContent=t('sentU'); form.reset(); syncType();}
+    catch(e2){msg.className='msg err'; msg.textContent=t('errSend')+(C.CONTACT||'');}
+  }finally{btn.disabled=false;}
+});
+
+/* ---- démarrage ---- */
+$('#ann-mail').textContent=C.ANNONCE_EMAIL||'';
+$('#contact').textContent=C.CONTACT||'';
+if(C.OSF) $('#osf').href=C.OSF;
+extLinks();
+syncType(); applyI18n(); route(false); load();
+}
+</script>
+</body>
+</html>
