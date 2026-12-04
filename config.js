@@ -5,5 +5,5 @@ window.MMS_CONFIG = {
   // Contact affiché en pied de page (invitation au Slack, questions).
   CONTACT: 'david.vaidis@univ-tlse2.fr',
   // Dépôt OSF public des ateliers.
-  OSF: 'https://osf.io/cgq7p/'
+  OSF: 'https://osf.io/no_more/'
 };
